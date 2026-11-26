@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classify Waste - EcoSort</title>
+    <link rel="stylesheet" href="{% static 'css/global.css' %}">
+    <link rel="stylesheet" href="{% static 'css/classify.css' %}">
+</head>
+
+<body class="classify-page">
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">EcoSort<span>.</span></div>
+
+        <div class="nav-links">
+            <a href="/#home">Home</a>
+            <a href="/#about">About</a>
+            <a href="/#how-it-works">How It Works</a>
+            <a href="{% url 'classify' %}" class="active">Classify</a>
+        </div>
+
+        <a href="#classify-form" class="nav-button">Get Started →</a>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="cp-hero">
+
+        <div class="cp-hero-copy">
+            <span class="cp-eyebrow eyebrow">
+                🌱 SMART WASTE CLASSIFICATION
+            </span>
+
+            <h1>
+                Classify Your Waste<br>
+                <span>in Seconds.</span>
+            </h1>
+
+            <p>
+                Upload a photo of your waste and let EcoSort's intelligent
+                model recognize it instantly — simple, fast, and better for
+                our planet.
+            </p>
+
+            <div class="cp-features">
+                <span>⚡ Instant analysis</span>
+                <span>🎯 Smart detection</span>
+                <span>🌱 Eco-friendly</span>
+            </div>
+        </div>
+
+        <div class="cp-hero-art" aria-hidden="true">
+            <div class="cp-orbit">
+                <span class="cp-orbit-main">♻️</span>
+            </div>
+
+            <div class="cp-float cp-float--1">📸 Upload</div>
+            <div class="cp-float cp-float--2">🧠 Analyze</div>
+            <div class="cp-float cp-float--3">♻️ Result</div>
+        </div>
+
+    </section>
+
+    <!-- WORKSPACE -->
+    <section class="cp-workspace">
+
+        <!-- HOW IT WORKS -->
+        <aside class="cp-panel card cp-steps">
+
+            <h3>How it works</h3>
+
+            <p class="cp-steps-sub">
+                Three simple steps to a cleaner planet.
+            </p>
+
+            <ol class="cp-step-list">
+
+                <li class="cp-step is-active">
+                    <span class="cp-step-number">1</span>
+
+                    <div>
+                        <strong>Upload image</strong>
+                        <small>Choose a clear photo of your waste.</small>
+                    </div>
+                </li>
+
+                <li class="cp-step">
+                    <span class="cp-step-number">2</span>
+
+                    <div>
+                        <strong>AI analysis</strong>
+                        <small>Our model examines the image.</small>
+                    </div>
+                </li>
+
+                <li class="cp-step">
+                    <span class="cp-step-number">3</span>
+
+                    <div>
+                        <strong>Get result</strong>
+                        <small>See the predicted waste category.</small>
+                    </div>
+                </li>
+
+            </ol>
+
+            <div class="cp-tip">
+                💡 <strong>Tip:</strong> Use good lighting and keep the waste
+                centered for the best result.
+            </div>
+
+        </aside>
+
+        <!-- UPLOAD PANEL -->
+        <div class="cp-panel card cp-upload" id="classify-form">
+
+            <div class="cp-card-head">
+                <h2>Upload your image</h2>
+                <p>Drag & drop or browse from your device. Max 5 MB.</p>
+            </div>
+
+            <form
+                method="POST"
+                action="{% url 'classify' %}"
+                enctype="multipart/form-data"
+                class="cp-form"
+                id="upload-form"
+            >
+
+                {% csrf_token %}
+
+                <label
+                    class="cp-dropzone form-label"
+                    id="dropzone"
+                    for="image"
+                >
+
+                    <input
+                        class="file-input"
+                        type="file"
+                        id="image"
+                        name="image"
+                        accept="image/png,image/jpeg,image/webp"
+                        required
+                    >
+
+                    <span class="cp-drop-icon">📤</span>
+
+                    <span class="cp-drop-title">
+                        Drop your image here
+                    </span>
+
+                    <span class="cp-drop-sub">
+                        or <span class="cp-browse">browse files</span>
+                        · PNG, JPG, WEBP up to 5 MB
+                    </span>
+
+                    <span class="cp-file-name" id="file-name">
+                        No file selected
+                    </span>
+
+                </label>
+
+                <button
+                    type="submit"
+                    class="primary-button cp-submit"
+                    id="submit-button"
+                >
+                    Classify Waste →
+                </button>
+
+            </form>
+
+            <!-- DJANGO MESSAGES -->
+            {% if error %}
+                <div class="alert alert--error cp-alert">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            {% if success %}
+                <div class="alert alert--success cp-alert">
+                    {{ success }}
+                </div>
+            {% endif %}
+
+            <div
+                class="alert alert--error cp-alert"
+                id="client-error"
+                hidden
+            ></div>
+
+        </div>
+
+        <!-- RESULT PREVIEW -->
+        <div class="cp-panel card cp-result">
+
+            <div class="cp-card-head">
+                <h2>Analysis preview</h2>
+                <p>Your image will appear here before classification.</p>
+            </div>
+
+            <div
+                class="cp-result-empty"
+                id="result-empty"
+                {% if image_url %}hidden{% endif %}
+            >
+                <div class="cp-result-illustration">♻️</div>
+
+                <h3>Nothing here yet</h3>
+
+                <p>
+                    Upload an image to see a preview before classifying.
+                </p>
+            </div>
+
+            <img
+                class="cp-result-image"
+                id="result-image"
+                {% if image_url %}
+                    src="{{ image_url }}"
+                {% else %}
+                    hidden
+                {% endif %}
+                alt="Uploaded Waste Image"
+            >
+
+            <div
+                class="cp-badge"
+                id="result-badge"
+                {% if not image_url %}hidden{% endif %}
+            >
+                ✓ Image ready for analysis
+            </div>
+
+            <a href="/" class="secondary-button cp-back">
+                ← Back to Home
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- TRUST SECTION
+    <section class="cp-trust">
+
+        <div class="cp-trust-item">
+            <span class="cp-trust-icon">⚡</span>
+
+            <div>
+                <strong>Fast & simple</strong>
+                <small>No sign-up required</small>
+            </div>
+        </div>
+
+        <div class="cp-trust-item">
+            <span class="cp-trust-icon">🔒</span>
+
+            <div>
+                <strong>Private by design</strong>
+                <small>Your images stay yours</small>
+            </div>
+        </div>
+
+        <div class="cp-trust-item">
+            <span class="cp-trust-icon">🌍</span>
+
+            <div>
+                <strong>Greener future</strong>
+                <small>Better waste habits start here</small>
+            </div>
+        </div>
+
+    </section> -->
+    
+
+    <!-- FOOTER -->
+    <footer>
+        <h3>EcoSort.</h3>
+        <p>Small Actions, Greener Future. 🌱</p>
+        <p>© 2026 EcoSort - Smart Waste Classification</p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        const input = document.getElementById('image');
+        const dropzone = document.getElementById('dropzone');
+        const fileName = document.getElementById('file-name');
+
+        const resultImage = document.getElementById('result-image');
+        const resultEmpty = document.getElementById('result-empty');
+        const resultBadge = document.getElementById('result-badge');
+
+        const form = document.getElementById('upload-form');
+        const clientError = document.getElementById('client-error');
+
+        const MAX_SIZE = 5 * 1024 * 1024;
+
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp'
+        ];
+
+        let previewUrl = null;
+
+        function showError(message) {
+            clientError.textContent = message;
+            clientError.hidden = false;
+        }
+
+        function clearError() {
+            clientError.textContent = '';
+            clientError.hidden = true;
+        }
+
+        function showFile(file) {
+            clearError();
+
+            if (!file) return;
+
+            if (!allowedTypes.includes(file.type)) {
+                showError('Please select a JPG, PNG, or WEBP image.');
+
+                input.value = '';
+                fileName.textContent = 'No file selected';
+                return;
+            }
+
+            if (file.size > MAX_SIZE) {
+                showError('Image size must not exceed 5 MB.');
+
+                input.value = '';
+                fileName.textContent = 'No file selected';
+                return;
+            }
+
+            fileName.textContent = '✓ ' + file.name;
+
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+
+            previewUrl = URL.createObjectURL(file);
+
+            resultImage.src = previewUrl;
+            resultImage.hidden = false;
+
+            resultEmpty.hidden = true;
+            resultBadge.hidden = false;
+        }
+
+        // FILE INPUT
+        input.addEventListener('change', () => {
+            showFile(input.files[0]);
+        });
+
+        // DRAG AND DROP
+        ['dragenter', 'dragover'].forEach(event => {
+            dropzone.addEventListener(event, e => {
+                e.preventDefault();
+                dropzone.classList.add('is-dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(event => {
+            dropzone.addEventListener(event, e => {
+                e.preventDefault();
+                dropzone.classList.remove('is-dragover');
+            });
+        });
+
+        dropzone.addEventListener('drop', e => {
+            const file = e.dataTransfer.files[0];
+
+            if (!file) return;
+
+            const transfer = new DataTransfer();
+            transfer.items.add(file);
+
+            input.files = transfer.files;
+
+            showFile(file);
+        });
+
+        // FORM VALIDATION
+        form.addEventListener('submit', e => {
+            clearError();
+
+            const file = input.files[0];
+
+            if (!file) {
+                e.preventDefault();
+                showError('Please select an image first.');
+                return;
+            }
+
+            if (!allowedTypes.includes(file.type)) {
+                e.preventDefault();
+                showError('Please select a JPG, PNG, or WEBP image.');
+                return;
+            }
+
+            if (file.size > MAX_SIZE) {
+                e.preventDefault();
+                showError('Image size must not exceed 5 MB.');
+            }
+        });
+    </script>
+
+</body>
+</html>

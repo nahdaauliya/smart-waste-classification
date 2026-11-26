@@ -1,0 +1,496 @@
+/* ============================================================
+   EcoSort — Classify page styles
+   Requires global.css (design tokens + shared components).
+   Page-specific layout only: no navbar/button/card duplication.
+   ============================================================ */
+
+#classify-form {
+    scroll-margin-top: 100px;
+}
+
+/* HERO */
+.cp-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 70px 8% 120px;
+    background: linear-gradient(
+        135deg,
+        var(--color-bg) 0%,
+        var(--color-light-green) 100%
+    );
+}
+
+.cp-hero::before,
+.cp-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: var(--color-accent-wash);
+}
+
+.cp-hero::before {
+    top: -170px;
+    right: -110px;
+    width: 430px;
+    height: 430px;
+}
+
+.cp-hero::after {
+    bottom: -90px;
+    left: -70px;
+    width: 240px;
+    height: 240px;
+}
+
+.cp-hero-copy {
+    position: relative;
+    z-index: 1;
+    max-width: 620px;
+}
+
+.cp-hero h1 {
+    margin: 22px 0 18px;
+    font-size: var(--fs-display);
+    line-height: 1.12;
+}
+
+.cp-hero h1 span {
+    color: var(--color-secondary);
+}
+
+.cp-hero p {
+    max-width: 540px;
+    font-size: var(--fs-base);
+    line-height: 1.9;
+}
+
+.cp-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+}
+
+.cp-features span {
+    padding: 8px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    box-shadow: var(--shadow-sm);
+    color: var(--color-text);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+}
+
+/* HERO ART */
+.cp-hero-art {
+    position: relative;
+    z-index: 1;
+    width: 320px;
+    height: 320px;
+    flex-shrink: 0;
+}
+
+.cp-orbit {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 30% 25%,
+        var(--color-light-green),
+        var(--color-secondary-soft)
+    );
+    box-shadow: var(--shadow-md);
+}
+
+.cp-orbit-main {
+    font-size: 120px;
+}
+
+.cp-float {
+    position: absolute;
+    padding: 10px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-white);
+    box-shadow: var(--shadow-sm);
+    color: var(--color-primary);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+}
+
+.cp-float--1 { top: 4px; right: -12px; }
+.cp-float--2 { bottom: 36px; left: -22px; }
+.cp-float--3 { bottom: -10px; right: 36px; }
+
+/* WORKSPACE */
+.cp-workspace {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1.2fr) minmax(280px, 0.9fr);
+    gap: 22px;
+    max-width: var(--container);
+    margin: -70px auto 30px;
+    padding: 0 24px;
+}
+
+/* .cp-panel surface is provided by the global .card component */
+
+/* STEPS PANEL */
+.cp-steps h3 {
+    font-size: 17px;
+}
+
+.cp-steps-sub {
+    margin-top: 5px;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+}
+
+.cp-step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 26px;
+}
+
+.cp-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    opacity: 0.5;
+    transition: opacity var(--transition);
+}
+
+.cp-step.is-active {
+    opacity: 1;
+}
+
+.cp-step-number {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-black);
+}
+
+.cp-step.is-active .cp-step-number {
+    background: var(--color-secondary);
+    color: var(--color-white);
+    box-shadow: 0 6px 14px var(--color-accent-glow);
+}
+
+.cp-step strong {
+    display: block;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-bold);
+}
+
+.cp-step small {
+    display: block;
+    margin-top: 3px;
+    color: var(--color-muted);
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+}
+
+.cp-tip {
+    margin-top: 28px;
+    padding: 16px;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+    color: var(--color-muted);
+    font-size: var(--fs-xs);
+    line-height: 1.6;
+}
+
+/* UPLOAD PANEL */
+.cp-card-head {
+    margin-bottom: 22px;
+}
+
+.cp-card-head h2 {
+    font-size: 20px;
+}
+
+.cp-card-head p {
+    margin-top: 5px;
+    font-size: var(--fs-sm);
+}
+
+.cp-dropzone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 230px;
+    padding: 30px;
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-alt);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color var(--transition), background var(--transition), transform var(--transition);
+}
+
+.cp-dropzone:hover,
+.cp-dropzone.is-dragover {
+    border-color: var(--color-secondary);
+    background: var(--color-secondary-soft);
+    transform: translateY(-2px);
+}
+
+/* .file-input positioning comes from global.css */
+
+.cp-drop-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 14px;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 28px;
+}
+
+.cp-drop-title {
+    color: var(--color-text);
+    font-size: var(--fs-base);
+    font-weight: var(--fw-black);
+}
+
+.cp-drop-sub {
+    margin-top: 6px;
+    color: var(--color-muted);
+    font-size: var(--fs-sm);
+}
+
+.cp-browse {
+    color: var(--color-primary);
+    font-weight: var(--fw-black);
+    text-decoration: underline;
+}
+
+.cp-file-name {
+    margin-top: 14px;
+    color: var(--color-secondary);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-bold);
+    word-break: break-all;
+}
+
+.cp-submit {
+    width: 100%;
+    margin-top: var(--space-5);
+}
+
+/* Global .alert handles colors; this only adds page spacing */
+.cp-alert {
+    margin-top: var(--space-4);
+}
+
+/* RESULT PANEL */
+.cp-result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.cp-result .cp-card-head {
+    align-self: stretch;
+}
+
+.cp-result-empty {
+    margin: auto 0;
+    padding: 24px 6px;
+}
+
+.cp-result-illustration {
+    display: grid;
+    place-items: center;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: linear-gradient(
+        135deg,
+        var(--color-light-green),
+        var(--color-secondary-soft)
+    );
+    box-shadow: var(--shadow-sm);
+    font-size: 52px;
+}
+
+.cp-result-empty h3 {
+    font-size: var(--fs-base);
+}
+
+.cp-result-empty p {
+    margin-top: 8px;
+    font-size: var(--fs-sm);
+    line-height: 1.7;
+}
+
+.cp-result-image {
+    width: 100%;
+    max-height: 300px;
+    margin-top: 10px;
+    padding: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+    object-fit: contain;
+}
+
+.cp-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 14px;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-black);
+}
+
+.cp-back {
+    margin-top: auto;
+}
+
+/* TRUST STRIP */
+.cp-trust {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    max-width: var(--container);
+    margin: 0 auto 90px;
+    padding: 0 24px;
+}
+
+.cp-trust-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    box-shadow: var(--shadow-sm);
+}
+
+.cp-trust-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-primary-soft);
+    font-size: 20px;
+}
+
+.cp-trust-item strong {
+    display: block;
+    color: var(--color-text);
+    font-size: var(--fs-sm);
+}
+
+.cp-trust-item small {
+    display: block;
+    margin-top: 2px;
+    color: var(--color-muted);
+    font-size: var(--fs-xs);
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+    .cp-hero-art {
+        width: 240px;
+        height: 240px;
+    }
+
+    .cp-workspace {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cp-steps {
+        grid-column: 1 / -1;
+    }
+
+    .cp-step-list {
+        flex-direction: row;
+    }
+
+    .cp-step {
+        flex: 1;
+    }
+
+    .cp-tip {
+        margin-top: 22px;
+    }
+}
+
+@media (max-width: 768px) {
+    .cp-hero {
+        flex-direction: column;
+        padding: 50px 7% 100px;
+        text-align: center;
+    }
+
+    .cp-hero-art {
+        order: -1;
+        width: 220px;
+        height: 220px;
+    }
+
+    .cp-orbit-main {
+        font-size: 90px;
+    }
+
+    .cp-float {
+        font-size: 11px;
+    }
+
+    .cp-features {
+        justify-content: center;
+    }
+
+    .cp-workspace {
+        grid-template-columns: 1fr;
+        margin-top: -50px;
+        padding: 0 6%;
+    }
+
+    .cp-step-list {
+        flex-direction: column;
+    }
+
+    .cp-trust {
+        grid-template-columns: 1fr;
+        padding: 0 6%;
+    }
+}
+
+@media (max-width: 420px) {
+    .cp-float--1 { right: 0; }
+    .cp-float--2 { left: 0; }
+    .cp-float--3 { right: 12px; }
+}
