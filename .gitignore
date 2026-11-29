@@ -24,3 +24,5 @@ media/
 # OS
 .DS_Store
 Thumbs.db
+# Django static files
+backend/staticfiles/
