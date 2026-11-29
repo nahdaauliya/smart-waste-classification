@@ -316,6 +316,25 @@
 }
 
 /* RESPONSIVE */
+@media (max-width: 1024px) {
+    .hero {
+        padding: 64px 6%;
+        gap: 28px;
+    }
+
+    .about-section {
+        padding: 76px 6%;
+    }
+
+    .how-section {
+        padding: 76px 6%;
+    }
+
+    .steps {
+        gap: 18px;
+    }
+}
+
 @media (max-width: 900px) {
     .hero {
         padding-inline: 7%;
@@ -355,13 +374,22 @@
     .about-point {
         padding: 18px;
     }
+
+    .step-card {
+        padding: 22px;
+    }
 }
 
 @media (max-width: 768px) {
     .hero {
         flex-direction: column;
-        padding: 56px 7% 70px;
+        padding: 48px 7% 64px;
         text-align: center;
+    }
+
+    .hero .primary-button {
+        width: 100%;
+        max-width: 320px;
     }
 
     .hero p {
@@ -422,6 +450,69 @@
     .classify-section {
         margin: 20px 5% 60px;
         padding: 44px 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero {
+        padding: 40px 6% 56px;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    .image-circle {
+        width: 190px;
+        height: 190px;
+        gap: 10px;
+        font-size: 36px;
+    }
+
+    .about-visual-card {
+        min-height: 270px;
+    }
+
+    .about-orbit {
+        width: 170px;
+        height: 170px;
+    }
+
+    .about-orbit-main {
+        font-size: 58px;
+    }
+
+    .about-point {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .about-point-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 20px;
+    }
+
+    .about-point h3 {
+        padding-right: 0;
+        font-size: 15px;
+    }
+
+    .step-icon {
+        font-size: 38px;
+        margin-bottom: 12px;
+    }
+
+    .classify-section {
+        padding: 36px 16px;
+    }
+
+    .classify-section .primary-button {
+        width: 100%;
     }
 }
 

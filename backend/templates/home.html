@@ -12,16 +12,31 @@
 <body>
 
     <nav class="navbar">
-        <div class="logo">EcoSort<span>.</span></div>
+        <a href="{% url 'home' %}" class="logo" aria-label="EcoSort home">EcoSort<span>.</span></a>
 
-        <div class="nav-links">
+        <div class="nav-links" id="primary-nav">
             <a href="#home" class="active">Home</a>
             <a href="#about">About</a>
             <a href="#how-it-works">How It Works</a>
             <a href="#classify">Classify</a>
         </div>
 
-        <a href="{% url 'classify' %}" class="nav-button">Get Started →</a>
+        <div class="nav-actions">
+            <a href="{% url 'classify' %}" class="nav-button">Get Started →</a>
+
+            <button
+                type="button"
+                class="nav-toggle"
+                id="nav-toggle"
+                aria-label="Buka menu navigasi"
+                aria-expanded="false"
+                aria-controls="primary-nav"
+            >
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+            </button>
+        </div>
     </nav>
 
     <section class="hero" id="home">
@@ -150,65 +165,7 @@
         <p>© 2026 EcoSort - Smart Waste Classification</p>
     </footer>
 
-    <script>
-        const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
-        const sections = Array.from(navLinks)
-            .map((link) => document.querySelector(link.getAttribute('href')))
-            .filter(Boolean);
-
-        if (sections.length) {
-            function setActiveLink(id) {
-                navLinks.forEach((link) => {
-                    link.classList.toggle(
-                        'active',
-                        link.getAttribute('href') === '#' + id
-                    );
-                });
-            }
-
-            function updateActiveLink() {
-                const navbar = document.querySelector('.navbar');
-                const marker = navbar.offsetHeight + 24;
-                let currentId = sections[0].id;
-
-                sections.forEach((section) => {
-                    if (section.getBoundingClientRect().top <= marker) {
-                        currentId = section.id;
-                    }
-                });
-
-                const atBottom =
-                    window.innerHeight + window.scrollY >=
-                    document.documentElement.scrollHeight - 2;
-
-                if (atBottom) {
-                    currentId = sections[sections.length - 1].id;
-                }
-
-                setActiveLink(currentId);
-            }
-
-            let scrolling = false;
-
-            window.addEventListener(
-                'scroll',
-                () => {
-                    if (scrolling) return;
-
-                    scrolling = true;
-                    requestAnimationFrame(() => {
-                        updateActiveLink();
-                        scrolling = false;
-                    });
-                },
-                { passive: true }
-            );
-
-            window.addEventListener('resize', updateActiveLink);
-            window.addEventListener('load', updateActiveLink);
-            updateActiveLink();
-        }
-    </script>
+    <script src="{% static 'js/main.js' %}"></script>
 
 </body>
 </html>

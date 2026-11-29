@@ -137,6 +137,9 @@
 }
 
 /* .cp-panel surface is provided by the global .card component */
+.cp-panel {
+    min-width: 0;
+}
 
 /* STEPS PANEL */
 .cp-steps h3 {
@@ -239,6 +242,7 @@
 }
 
 .cp-source-tab {
+    min-height: 44px;
     padding: 10px 12px;
     border: 0;
     border-radius: var(--radius-pill);
@@ -580,10 +584,11 @@
 
     .cp-step-list {
         flex-direction: row;
+        flex-wrap: wrap;
     }
 
     .cp-step {
-        flex: 1;
+        flex: 1 1 160px;
     }
 
     .cp-tip {
@@ -619,7 +624,11 @@
     .cp-workspace {
         grid-template-columns: 1fr;
         margin-top: -50px;
-        padding: 0 6%;
+        padding: 0 5%;
+    }
+
+    .cp-hero p {
+        font-size: 15px;
     }
 
     .cp-step-list {
@@ -646,6 +655,48 @@
     }
 }
 
+@media (max-width: 480px) {
+    .cp-hero {
+        padding: 40px 6% 88px;
+    }
+
+    .cp-hero h1 {
+        font-size: 34px;
+    }
+
+    .cp-hero-art {
+        width: 190px;
+        height: 190px;
+    }
+
+    .cp-orbit-main {
+        font-size: 76px;
+    }
+
+    .cp-features span {
+        font-size: 12px;
+    }
+
+    .cp-workspace {
+        padding: 0 5%;
+    }
+
+    .cp-dropzone {
+        min-height: 200px;
+        padding: 20px;
+    }
+
+    .cp-drop-icon {
+        width: 54px;
+        height: 54px;
+        font-size: 24px;
+    }
+
+    .cp-result-image {
+        max-height: 240px;
+    }
+}
+
 @media (max-width: 420px) {
     .cp-float--1 { right: 0; }
     .cp-float--2 { left: 0; }
@@ -653,6 +704,10 @@
 
     .cp-source-tab {
         font-size: 11px;
+    }
+
+    .cp-hero h1 {
+        font-size: 31px;
     }
 }
 

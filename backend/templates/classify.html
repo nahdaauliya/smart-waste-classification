@@ -13,16 +13,31 @@
 
     <!-- NAVBAR -->
     <nav class="navbar">
-        <div class="logo">EcoSort<span>.</span></div>
+        <a href="{% url 'home' %}" class="logo" aria-label="EcoSort home">EcoSort<span>.</span></a>
 
-        <div class="nav-links">
+        <div class="nav-links" id="primary-nav">
             <a href="/#home">Home</a>
             <a href="/#about">About</a>
             <a href="/#how-it-works">How It Works</a>
             <a href="{% url 'classify' %}" class="active">Classify</a>
         </div>
 
-        <a href="#classify-form" class="nav-button">Get Started →</a>
+        <div class="nav-actions">
+            <a href="#classify-form" class="nav-button">Get Started →</a>
+
+            <button
+                type="button"
+                class="nav-toggle"
+                id="nav-toggle"
+                aria-label="Buka menu navigasi"
+                aria-expanded="false"
+                aria-controls="primary-nav"
+            >
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+            </button>
+        </div>
     </nav>
 
     <!-- HERO SECTION -->
@@ -405,6 +420,7 @@
     </footer>
 
     <!-- JAVASCRIPT -->
+    <script src="{% static 'js/main.js' %}"></script>
     <script>
         const input = document.getElementById('image');
         const dropzone = document.getElementById('dropzone');
