@@ -473,6 +473,10 @@
         font-size: 36px;
     }
 
+    .about-section {
+        padding: 48px 6%;
+    }
+
     .about-visual-card {
         min-height: 270px;
     }
@@ -484,6 +488,22 @@
 
     .about-orbit-main {
         font-size: 58px;
+    }
+
+    /* Keep the chips clear of the central illustration on small screens. */
+    .about-chip--one {
+        top: 10px;
+        right: 10px;
+    }
+
+    .about-chip--two {
+        bottom: 10px;
+        left: 10px;
+    }
+
+    .about-chip--three {
+        bottom: 10px;
+        right: 10px;
     }
 
     .about-point {
@@ -502,12 +522,21 @@
         font-size: 15px;
     }
 
+    .how-section {
+        padding: 48px 6%;
+    }
+
+    .steps {
+        margin-top: 30px;
+    }
+
     .step-icon {
         font-size: 38px;
         margin-bottom: 12px;
     }
 
     .classify-section {
+        margin: 16px 5% 48px;
         padding: 36px 16px;
     }
 

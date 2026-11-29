@@ -635,6 +635,11 @@
         flex-direction: column;
     }
 
+    /* Reset the tablet flex-basis so steps stay compact on phones. */
+    .cp-step {
+        flex: none;
+    }
+
     .cp-source-tab {
         padding: 9px 8px;
         font-size: 12px;
@@ -667,6 +672,11 @@
     .cp-hero-art {
         width: 190px;
         height: 190px;
+    }
+
+    .cp-float--3 {
+        bottom: 4px;
+        right: 12px;
     }
 
     .cp-orbit-main {
