@@ -40,7 +40,7 @@ ALLOWED_HOSTS = [
 CSRF_TRUSTED_ORIGINS = [
     f"https://{host}"
     for host in ALLOWED_HOSTS
-    if host.endswith(".onrender.com")
+    if host and host != "*"
 ]
 
 # Application definition
