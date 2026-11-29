@@ -118,7 +118,9 @@
 
             <div class="cp-card-head">
                 <h2>Upload your image</h2>
-                <p>Drag & drop or browse from your device. Max 5 MB.</p>
+                <p>
+                    Browse from your device or take a photo. Max 5 MB.
+                </p>
             </div>
 
             <form
@@ -131,37 +133,156 @@
 
                 {% csrf_token %}
 
-                <label
-                    class="cp-dropzone form-label"
-                    id="dropzone"
-                    for="image"
+                <div
+                    class="cp-source-tabs"
+                    role="tablist"
+                    aria-label="Image source"
                 >
 
-                    <input
-                        class="file-input"
-                        type="file"
-                        id="image"
-                        name="image"
-                        accept="image/png,image/jpeg,image/webp"
-                        required
+                    <button
+                        type="button"
+                        class="cp-source-tab is-active"
+                        id="tab-upload"
+                        role="tab"
+                        aria-selected="true"
+                        aria-controls="upload-panel"
+                    >
+                        🖼️ Upload Image
+                    </button>
+
+                    <button
+                        type="button"
+                        class="cp-source-tab"
+                        id="tab-camera"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="camera-panel"
+                    >
+                        📷 Take Photo
+                    </button>
+
+                </div>
+
+                <div
+                    class="cp-source-panel"
+                    id="upload-panel"
+                    role="tabpanel"
+                    aria-labelledby="tab-upload"
+                >
+
+                    <label
+                        class="cp-dropzone form-label"
+                        id="dropzone"
+                        for="image"
                     >
 
-                    <span class="cp-drop-icon">📤</span>
+                        <input
+                            class="file-input"
+                            type="file"
+                            id="image"
+                            name="image"
+                            accept="image/png,image/jpeg,image/webp"
+                            required
+                        >
 
-                    <span class="cp-drop-title">
-                        Drop your image here
-                    </span>
+                        <span class="cp-drop-icon">📤</span>
 
-                    <span class="cp-drop-sub">
-                        or <span class="cp-browse">browse files</span>
-                        · PNG, JPG, WEBP up to 5 MB
-                    </span>
+                        <span class="cp-drop-title">
+                            Drop your image here
+                        </span>
 
-                    <span class="cp-file-name" id="file-name">
-                        No file selected
-                    </span>
+                        <span class="cp-drop-sub">
+                            or <span class="cp-browse">browse files</span>
+                            · PNG, JPG, WEBP up to 5 MB
+                        </span>
 
-                </label>
+                        <span class="cp-file-name" id="file-name">
+                            No file selected
+                        </span>
+
+                    </label>
+
+                </div>
+
+                <div
+                    class="cp-source-panel cp-camera-panel"
+                    id="camera-panel"
+                    role="tabpanel"
+                    aria-labelledby="tab-camera"
+                    hidden
+                >
+
+                    <div class="cp-camera-stage">
+
+                        <video
+                            class="cp-camera-video"
+                            id="camera-video"
+                            autoplay
+                            playsinline
+                            muted
+                        ></video>
+
+                        <img
+                            class="cp-camera-capture"
+                            id="captured-image"
+                            alt="Photo captured with your camera"
+                            hidden
+                        >
+
+                        <div
+                            class="cp-camera-placeholder"
+                            id="camera-placeholder"
+                        >
+                            <span class="cp-camera-icon">📷</span>
+                            <span id="camera-status" aria-live="polite">Starting camera…</span>
+                        </div>
+
+                    </div>
+
+                    <div class="cp-camera-actions">
+
+                        <button
+                            type="button"
+                            class="primary-button cp-camera-capture-btn"
+                            id="capture-button"
+                            disabled
+                        >
+                            Capture Photo
+                        </button>
+
+                        <button
+                            type="button"
+                            class="secondary-button cp-camera-retake-btn"
+                            id="retake-button"
+                            hidden
+                        >
+                            Retake Photo
+                        </button>
+
+                        <button
+                            type="button"
+                            class="secondary-button cp-camera-cancel-btn"
+                            id="cancel-button"
+                        >
+                            Cancel Camera
+                        </button>
+
+                    </div>
+
+                    <div
+                        class="alert alert--error cp-alert"
+                        id="camera-error"
+                        role="alert"
+                        aria-live="assertive"
+                        hidden
+                    ></div>
+
+                    <p class="cp-camera-note">
+                        🔒 Your camera is only used in this browser. Only the
+                        captured photo is sent for classification.
+                    </p>
+
+                </div>
 
                 <button
                     type="submit"
@@ -296,6 +417,22 @@
         const form = document.getElementById('upload-form');
         const clientError = document.getElementById('client-error');
 
+        const tabUpload = document.getElementById('tab-upload');
+        const tabCamera = document.getElementById('tab-camera');
+        const uploadPanel = document.getElementById('upload-panel');
+        const cameraPanel = document.getElementById('camera-panel');
+
+        const cameraVideo = document.getElementById('camera-video');
+        const capturedImage = document.getElementById('captured-image');
+        const cameraPlaceholder = document.getElementById('camera-placeholder');
+        const cameraStatus = document.getElementById('camera-status');
+        const cameraError = document.getElementById('camera-error');
+
+        const captureButton = document.getElementById('capture-button');
+        const retakeButton = document.getElementById('retake-button');
+        const cancelButton = document.getElementById('cancel-button');
+
+        const captureCanvas = document.createElement('canvas');
         const MAX_SIZE = 5 * 1024 * 1024;
 
         const allowedTypes = [
@@ -305,6 +442,10 @@
         ];
 
         let previewUrl = null;
+        let capturedUrl = null;
+        let cameraStream = null;
+        let cameraRequestId = 0;
+        let currentMode = 'upload';
 
         function showError(message) {
             clientError.textContent = message;
@@ -316,17 +457,27 @@
             clientError.hidden = true;
         }
 
+        function showCameraError(message) {
+            cameraError.textContent = message;
+            cameraError.hidden = false;
+        }
+
+        function clearCameraError() {
+            cameraError.textContent = '';
+            cameraError.hidden = true;
+        }
+
         function showFile(file) {
             clearError();
 
-            if (!file) return;
+            if (!file) return false;
 
             if (!allowedTypes.includes(file.type)) {
                 showError('Please select a JPG, PNG, or WEBP image.');
 
                 input.value = '';
                 fileName.textContent = 'No file selected';
-                return;
+                return false;
             }
 
             if (file.size > MAX_SIZE) {
@@ -334,7 +485,7 @@
 
                 input.value = '';
                 fileName.textContent = 'No file selected';
-                return;
+                return false;
             }
 
             fileName.textContent = '✓ ' + file.name;
@@ -350,6 +501,32 @@
 
             resultEmpty.hidden = true;
             resultBadge.hidden = false;
+
+            return true;
+        }
+
+        function clearPreview() {
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+            }
+
+            if (capturedUrl) {
+                URL.revokeObjectURL(capturedUrl);
+                capturedUrl = null;
+            }
+
+            input.value = '';
+            fileName.textContent = 'No file selected';
+
+            resultImage.removeAttribute('src');
+            resultImage.hidden = true;
+
+            resultEmpty.hidden = false;
+            resultBadge.hidden = true;
+
+            capturedImage.removeAttribute('src');
+            capturedImage.hidden = true;
         }
 
         // FILE INPUT
@@ -385,9 +562,327 @@
             showFile(file);
         });
 
+        // CAMERA LIFECYCLE
+        function stopStream(stream) {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        function stopCameraStream() {
+            stopStream(cameraStream);
+            cameraStream = null;
+            cameraVideo.srcObject = null;
+        }
+
+        // Invalidates a pending getUserMedia() promise so a late stream is
+        // stopped immediately instead of turning on the camera in background.
+        function cancelPendingCamera() {
+            cameraRequestId += 1;
+        }
+
+        function resetCameraUi() {
+            stopCameraStream();
+
+            cameraVideo.hidden = false;
+            cameraPlaceholder.hidden = false;
+            cameraStatus.textContent = 'Starting camera…';
+
+            capturedImage.removeAttribute('src');
+            capturedImage.hidden = true;
+
+            captureButton.hidden = false;
+            captureButton.disabled = true;
+
+            retakeButton.hidden = true;
+        }
+
+        function setMode(mode) {
+            if (currentMode === 'camera' && mode !== 'camera') {
+                cancelPendingCamera();
+                stopCameraStream();
+
+                if (capturedUrl) {
+                    clearPreview();
+                }
+            }
+
+            currentMode = mode;
+
+            const isCamera = mode === 'camera';
+
+            tabUpload.classList.toggle('is-active', !isCamera);
+            tabCamera.classList.toggle('is-active', isCamera);
+            tabUpload.setAttribute('aria-selected', String(!isCamera));
+            tabCamera.setAttribute('aria-selected', String(isCamera));
+
+            uploadPanel.hidden = isCamera;
+            cameraPanel.hidden = !isCamera;
+
+            if (!isCamera) {
+                clearCameraError();
+                resetCameraUi();
+            }
+        }
+
+        function cameraErrorMessage(error) {
+            if (!error) {
+                return 'Could not start the camera. Please try again or use Upload Image.';
+            }
+
+            switch (error.name) {
+                case 'NotAllowedError':
+                case 'PermissionDeniedError':
+                    return 'Camera permission was denied. Allow camera access in your browser settings, or use Upload Image instead.';
+                case 'NotFoundError':
+                case 'DevicesNotFoundError':
+                    return 'No camera was found on this device. Please use Upload Image instead.';
+                case 'NotReadableError':
+                case 'TrackStartError':
+                    return 'Your camera is already in use by another app. Close it and try again, or use Upload Image.';
+                case 'OverconstrainedError':
+                    return 'Your camera does not support the requested settings. Please try again or use Upload Image.';
+                case 'SecurityError':
+                    return 'Camera access is blocked. Open this page over HTTPS (or localhost), or use Upload Image.';
+                case 'AbortError':
+                    return 'Camera startup was cancelled. Please try again or use Upload Image.';
+                default:
+                    return 'Could not start the camera. Please try again or use Upload Image.';
+            }
+        }
+
+        async function startCamera() {
+            clearCameraError();
+            clearError();
+
+            if (
+                !navigator.mediaDevices ||
+                !navigator.mediaDevices.getUserMedia
+            ) {
+                showCameraError(
+                    'This browser does not support camera access. Please use Upload Image instead.'
+                );
+                return;
+            }
+
+            resetCameraUi();
+            cameraStatus.textContent = 'Requesting camera access…';
+
+            const requestId = ++cameraRequestId;
+
+            function isCurrentRequest() {
+                return requestId === cameraRequestId &&
+                    currentMode === 'camera' &&
+                    !document.hidden;
+            }
+
+            async function showLiveVideo(stream) {
+                if (!isCurrentRequest()) {
+                    stopStream(stream);
+                    return;
+                }
+
+                cameraStream = stream;
+                cameraVideo.srcObject = stream;
+                await cameraVideo.play();
+
+                // The tab may have changed while play() was resolving.
+                if (!isCurrentRequest()) {
+                    stopCameraStream();
+                    return;
+                }
+
+                cameraVideo.hidden = false;
+                cameraPlaceholder.hidden = true;
+                captureButton.disabled = false;
+                retakeButton.hidden = true;
+            }
+
+            const constraints = {
+                audio: false,
+                video: {
+                    facingMode: { ideal: 'environment' },
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                }
+            };
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia(
+                    constraints
+                );
+                await showLiveVideo(stream);
+            } catch (error) {
+                if (error && error.name === 'OverconstrainedError') {
+                    try {
+                        const stream = await navigator.mediaDevices.getUserMedia({
+                            audio: false,
+                            video: true
+                        });
+                        await showLiveVideo(stream);
+                    } catch (fallbackError) {
+                        if (isCurrentRequest()) {
+                            stopCameraStream();
+                            showCameraError(cameraErrorMessage(fallbackError));
+                        }
+                    }
+                    return;
+                }
+
+                if (isCurrentRequest()) {
+                    stopCameraStream();
+                    showCameraError(cameraErrorMessage(error));
+                }
+            }
+        }
+
+        function showCapturedState() {
+            cameraVideo.hidden = true;
+
+            capturedImage.src = capturedUrl;
+            capturedImage.hidden = false;
+
+            cameraPlaceholder.hidden = true;
+
+            captureButton.hidden = true;
+            retakeButton.hidden = false;
+        }
+
+        function capturePhoto() {
+            if (!cameraStream || !cameraVideo.videoWidth) {
+                showCameraError(
+                    'The camera is not ready yet. Please wait a moment and try again.'
+                );
+                return;
+            }
+
+            clearCameraError();
+
+            const activeRequestId = cameraRequestId;
+
+            captureCanvas.width = cameraVideo.videoWidth;
+            captureCanvas.height = cameraVideo.videoHeight;
+
+            const context = captureCanvas.getContext('2d');
+            context.drawImage(
+                cameraVideo,
+                0,
+                0,
+                captureCanvas.width,
+                captureCanvas.height
+            );
+
+            captureButton.disabled = true;
+
+            captureCanvas.toBlob(blob => {
+                // Ignore a late result if the user cancelled while encoding.
+                if (
+                    currentMode !== 'camera' ||
+                    activeRequestId !== cameraRequestId
+                ) {
+                    return;
+                }
+
+                if (!blob) {
+                    captureButton.disabled = false;
+                    showCameraError(
+                        'Could not capture the photo. Please try again or use Upload Image.'
+                    );
+                    return;
+                }
+
+                if (typeof DataTransfer === 'undefined') {
+                    captureButton.disabled = false;
+                    showCameraError(
+                        'This browser cannot attach a camera photo to the form. Please use Upload Image instead.'
+                    );
+                    return;
+                }
+
+                const photo = new File(
+                    [blob],
+                    'ecosort-photo-' + Date.now() + '.jpg',
+                    { type: 'image/jpeg' }
+                );
+
+                const transfer = new DataTransfer();
+                transfer.items.add(photo);
+                input.files = transfer.files;
+
+                if (!showFile(photo)) {
+                    captureButton.disabled = false;
+                    return;
+                }
+
+                // Only stop the camera once the photo is ready to submit.
+                cancelPendingCamera();
+                stopCameraStream();
+
+                if (capturedUrl) {
+                    URL.revokeObjectURL(capturedUrl);
+                }
+                capturedUrl = URL.createObjectURL(photo);
+
+                showCapturedState();
+            }, 'image/jpeg', 0.92);
+        }
+
+        function retakePhoto() {
+            clearCameraError();
+            clearPreview();
+            startCamera();
+        }
+
+        function cancelCamera() {
+            setMode('upload');
+        }
+
+        // SOURCE TABS
+        tabUpload.addEventListener('click', () => {
+            setMode('upload');
+        });
+
+        tabCamera.addEventListener('click', () => {
+            setMode('camera');
+            startCamera();
+        });
+
+        // CAMERA BUTTONS
+        captureButton.addEventListener('click', capturePhoto);
+        retakeButton.addEventListener('click', retakePhoto);
+        cancelButton.addEventListener('click', cancelCamera);
+
+        cameraVideo.addEventListener('error', () => {
+            if (!cameraStream) return;
+
+            stopCameraStream();
+            showCameraError(
+                'The camera preview failed to start. Please try again or use Upload Image.'
+            );
+            captureButton.disabled = true;
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && currentMode === 'camera') {
+                cancelPendingCamera();
+                stopCameraStream();
+                captureButton.disabled = true;
+                cameraVideo.hidden = true;
+                cameraPlaceholder.hidden = false;
+                cameraStatus.textContent = 'Camera paused. Tap Take Photo again.';
+            }
+        });
+
+        window.addEventListener('pagehide', () => {
+            cancelPendingCamera();
+            stopCameraStream();
+        });
+
         // FORM VALIDATION
         form.addEventListener('submit', e => {
             clearError();
+            cancelPendingCamera();
+            stopCameraStream();
 
             const file = input.files[0];
 
