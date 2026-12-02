@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="EcoSort logo">
+  <title>EcoSort</title>
+  <rect x="24" y="24" width="976" height="976" rx="224" fill="#356B3F"/>
+  <path d="M 745.83 647 A 270.0 270.0 0 1 1 666.87 290.83" fill="none" stroke="#FFFCF2" stroke-width="100"/>
+  <circle cx="745.83" cy="647" r="50.0" fill="#FFFCF2"/>
+  <polygon points="708.16,231.85 797.93,382.6 625.57,349.81" fill="#FFFCF2"/>
+  <g transform="translate(512 512) rotate(-20)">
+    <path d="M 0 -175 C -147.5 -52.5 -147.5 52.5 0 175 C 147.5 52.5 147.5 -52.5 0 -175 Z" fill="#F5E7A9"/>
+    <path d="M 0 -125 C -10.62 -37.5 -10.62 37.5 0 125 C 10.62 37.5 10.62 -37.5 0 -125 Z" fill="#356B3F"/>
+  </g>
+</svg>

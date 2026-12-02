@@ -380,6 +380,39 @@
     }
 }
 
+/* Portrait phones & tablets: stack the hero and place the
+   illustration between the description and the CTA button. */
+@media (max-width: 1024px) and (orientation: portrait) {
+    .hero {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 0;
+        text-align: center;
+    }
+
+    /* Drop the wrapper box so its copy and CTA become direct flex
+       items of .hero, allowing the image to be ordered between them. */
+    .hero-content {
+        display: contents;
+    }
+
+    .hero p {
+        margin-inline: auto;
+    }
+
+    .hero-image {
+        order: 1;
+        margin: 0 0 var(--space-6);
+    }
+
+    .hero .primary-button {
+        order: 2;
+        width: 100%;
+        max-width: 320px;
+        margin-inline: auto;
+    }
+}
+
 @media (max-width: 768px) {
     .hero {
         flex-direction: column;
