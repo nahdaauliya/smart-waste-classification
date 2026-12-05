@@ -511,7 +511,6 @@
 
         const cameraVideo = document.getElementById('camera-video');
         const cameraStage = document.querySelector('.cp-camera-stage');
-        const cameraOrientation = window.matchMedia('(orientation: portrait)');
         const capturedImage = document.getElementById('captured-image');
         const cameraPlaceholder = document.getElementById('camera-placeholder');
         const cameraStatus = document.getElementById('camera-status');
@@ -665,22 +664,35 @@
             cameraVideo.srcObject = null;
         }
 
-        function updateCameraStageAspectRatio() {
-            const shorterSide = Math.min(
-                cameraVideo.videoWidth || 3,
-                cameraVideo.videoHeight || 4
-            );
-            const longerSide = Math.max(
-                cameraVideo.videoWidth || 3,
-                cameraVideo.videoHeight || 4
-            );
-            const aspectRatio = cameraOrientation.matches
-                ? `${shorterSide} / ${longerSide}`
-                : `${longerSide} / ${shorterSide}`;
+        function getCameraFrameDimensions() {
+            if (cameraVideo.videoWidth && cameraVideo.videoHeight) {
+                return {
+                    width: cameraVideo.videoWidth,
+                    height: cameraVideo.videoHeight
+                };
+            }
+
+            const track = cameraStream && cameraStream.getVideoTracks()[0];
+            const settings = track && track.getSettings
+                ? track.getSettings()
+                : {};
+
+            return {
+                width: settings.width || 0,
+                height: settings.height || 0
+            };
+        }
+
+        function updateCameraStageAspectRatio(width, height) {
+            if (!width || !height) {
+                ({ width, height } = getCameraFrameDimensions());
+            }
+
+            if (!width || !height) return;
 
             cameraStage.style.setProperty(
                 '--camera-aspect-ratio',
-                aspectRatio
+                `${width} / ${height}`
             );
         }
 
@@ -810,14 +822,10 @@
                 retakeButton.hidden = true;
             }
 
-            const isPortrait = cameraOrientation.matches;
             const constraints = {
                 audio: false,
                 video: {
-                    facingMode: { ideal: 'environment' },
-                    aspectRatio: { ideal: isPortrait ? 3 / 4 : 4 / 3 },
-                    width: { ideal: isPortrait ? 960 : 1280 },
-                    height: { ideal: isPortrait ? 1280 : 960 }
+                    facingMode: { ideal: 'environment' }
                 }
             };
 
@@ -874,16 +882,19 @@
 
             const activeRequestId = cameraRequestId;
 
-            captureCanvas.width = cameraVideo.videoWidth;
-            captureCanvas.height = cameraVideo.videoHeight;
+            const sourceWidth = cameraVideo.videoWidth;
+            const sourceHeight = cameraVideo.videoHeight;
+
+            captureCanvas.width = sourceWidth;
+            captureCanvas.height = sourceHeight;
 
             const context = captureCanvas.getContext('2d');
             context.drawImage(
                 cameraVideo,
                 0,
                 0,
-                captureCanvas.width,
-                captureCanvas.height
+                sourceWidth,
+                sourceHeight
             );
 
             captureButton.disabled = true;
@@ -976,21 +987,19 @@
             captureButton.disabled = true;
         });
 
+        capturedImage.addEventListener('load', () => {
+            updateCameraStageAspectRatio(
+                capturedImage.naturalWidth,
+                capturedImage.naturalHeight
+            );
+        });
+
+        cameraVideo.addEventListener('loadeddata', updateCameraStageAspectRatio);
         cameraVideo.addEventListener('loadedmetadata', updateCameraStageAspectRatio);
         cameraVideo.addEventListener('resize', updateCameraStageAspectRatio);
 
-        let lastCameraOrientation = cameraOrientation.matches;
-        window.addEventListener('resize', () => {
-            updateCameraStageAspectRatio();
-
-            const isPortrait = cameraOrientation.matches;
-            if (isPortrait === lastCameraOrientation) return;
-
-            lastCameraOrientation = isPortrait;
-            if (currentMode === 'camera' && !capturedUrl) {
-                startCamera();
-            }
-        });
+        window.addEventListener('resize', updateCameraStageAspectRatio);
+        window.addEventListener('orientationchange', updateCameraStageAspectRatio);
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden && currentMode === 'camera') {

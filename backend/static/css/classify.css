@@ -374,15 +374,9 @@
 
 .cp-camera-video,
 .cp-camera-capture {
+    display: block;
     width: 100%;
     height: 100%;
-}
-
-.cp-camera-video {
-    object-fit: contain;
-}
-
-.cp-camera-capture {
     object-fit: contain;
 }
 
@@ -495,8 +489,10 @@
 }
 
 .cp-result-image {
-    width: 100%;
-    max-height: 300px;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: min(60vh, 480px);
     margin-top: 10px;
     padding: 8px;
     border: 1px solid var(--color-border);
