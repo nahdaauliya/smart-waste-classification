@@ -510,6 +510,7 @@
         const cameraPanel = document.getElementById('camera-panel');
 
         const cameraVideo = document.getElementById('camera-video');
+        const cameraStage = document.querySelector('.cp-camera-stage');
         const capturedImage = document.getElementById('captured-image');
         const cameraPlaceholder = document.getElementById('camera-placeholder');
         const cameraStatus = document.getElementById('camera-status');
@@ -663,6 +664,15 @@
             cameraVideo.srcObject = null;
         }
 
+        function updateCameraStageAspectRatio() {
+            if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) return;
+
+            cameraStage.style.setProperty(
+                '--camera-aspect-ratio',
+                `${cameraVideo.videoWidth} / ${cameraVideo.videoHeight}`
+            );
+        }
+
         // Invalidates a pending getUserMedia() promise so a late stream is
         // stopped immediately instead of turning on the camera in background.
         function cancelPendingCamera() {
@@ -773,6 +783,7 @@
                 cameraStream = stream;
                 cameraVideo.srcObject = stream;
                 await cameraVideo.play();
+                updateCameraStageAspectRatio();
 
                 // The tab may have changed while play() was resolving.
                 if (!isCurrentRequest()) {
@@ -786,12 +797,13 @@
                 retakeButton.hidden = true;
             }
 
+            const isPortrait = window.matchMedia('(orientation: portrait)').matches;
             const constraints = {
                 audio: false,
                 video: {
                     facingMode: { ideal: 'environment' },
-                    width: { ideal: 1280 },
-                    height: { ideal: 720 }
+                    width: { ideal: isPortrait ? 720 : 1280 },
+                    height: { ideal: isPortrait ? 1280 : 720 }
                 }
             };
 
@@ -949,6 +961,9 @@
             );
             captureButton.disabled = true;
         });
+
+        cameraVideo.addEventListener('loadedmetadata', updateCameraStageAspectRatio);
+        cameraVideo.addEventListener('resize', updateCameraStageAspectRatio);
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden && currentMode === 'camera') {
