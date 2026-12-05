@@ -377,6 +377,58 @@
                 ✓ Image ready for analysis
             </div>
 
+
+            {% if prediction %}
+            <div class="cp-detailed-result" id="detailed-result">
+            
+                <div class="cp-result-heading">
+                    <span class="cp-result-eyebrow">🌱 ECOSORT ANALYSIS</span>
+                    <h2>Classification Result</h2>
+                    <p>Your waste has been successfully analyzed.</p>
+                </div>
+            
+                <div class="cp-object-result">
+                    <span class="cp-result-label">DETECTED OBJECT</span>
+                    <h3>{{ prediction.label }}</h3>
+                </div>
+            
+                <div class="cp-category-result cp-category--{{ prediction.category_key }}">
+                    <span class="cp-result-label">MAIN WASTE CATEGORY</span>
+                
+                    <div class="cp-category-title">
+                        <span>{{ prediction.category_icon }}</span>
+                        <h3>{{ prediction.category }}</h3>
+                    </div>
+                
+                    <p>{{ prediction.description }}</p>
+                </div>
+            
+                <div class="cp-result-information">
+                    <h3>About This Waste</h3>
+                    <p>{{ prediction.about }}</p>
+                </div>
+            
+                <div class="cp-result-information">
+                    <h3>How to Manage It</h3>
+                
+                    <ul class="cp-management-list">
+                        {% for tip in prediction.tips %}
+                        <li>
+                            <span>✓</span>
+                            {{ tip }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            
+                <div class="cp-result-note">
+                    <span>💡</span>
+                    <p>{{ prediction.note }}</p>
+                </div>
+            
+            </div>
+            {% endif %}
+
             <a href="/" class="secondary-button cp-back">
                 ← Back to Home
             </a>
