@@ -511,6 +511,7 @@
 
         const cameraVideo = document.getElementById('camera-video');
         const cameraStage = document.querySelector('.cp-camera-stage');
+        const cameraOrientation = window.matchMedia('(orientation: portrait)');
         const capturedImage = document.getElementById('captured-image');
         const cameraPlaceholder = document.getElementById('camera-placeholder');
         const cameraStatus = document.getElementById('camera-status');
@@ -665,13 +666,25 @@
         }
 
         function updateCameraStageAspectRatio() {
-            if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) return;
+            const shorterSide = Math.min(
+                cameraVideo.videoWidth || 3,
+                cameraVideo.videoHeight || 4
+            );
+            const longerSide = Math.max(
+                cameraVideo.videoWidth || 3,
+                cameraVideo.videoHeight || 4
+            );
+            const aspectRatio = cameraOrientation.matches
+                ? `${shorterSide} / ${longerSide}`
+                : `${longerSide} / ${shorterSide}`;
 
             cameraStage.style.setProperty(
                 '--camera-aspect-ratio',
-                `${cameraVideo.videoWidth} / ${cameraVideo.videoHeight}`
+                aspectRatio
             );
         }
+
+        updateCameraStageAspectRatio();
 
         // Invalidates a pending getUserMedia() promise so a late stream is
         // stopped immediately instead of turning on the camera in background.
@@ -797,13 +810,14 @@
                 retakeButton.hidden = true;
             }
 
-            const isPortrait = window.matchMedia('(orientation: portrait)').matches;
+            const isPortrait = cameraOrientation.matches;
             const constraints = {
                 audio: false,
                 video: {
                     facingMode: { ideal: 'environment' },
-                    width: { ideal: isPortrait ? 720 : 1280 },
-                    height: { ideal: isPortrait ? 1280 : 720 }
+                    aspectRatio: { ideal: isPortrait ? 3 / 4 : 4 / 3 },
+                    width: { ideal: isPortrait ? 960 : 1280 },
+                    height: { ideal: isPortrait ? 1280 : 960 }
                 }
             };
 
@@ -964,6 +978,19 @@
 
         cameraVideo.addEventListener('loadedmetadata', updateCameraStageAspectRatio);
         cameraVideo.addEventListener('resize', updateCameraStageAspectRatio);
+
+        let lastCameraOrientation = cameraOrientation.matches;
+        window.addEventListener('resize', () => {
+            updateCameraStageAspectRatio();
+
+            const isPortrait = cameraOrientation.matches;
+            if (isPortrait === lastCameraOrientation) return;
+
+            lastCameraOrientation = isPortrait;
+            if (currentMode === 'camera' && !capturedUrl) {
+                startCamera();
+            }
+        });
 
         document.addEventListener('visibilitychange', () => {
             if (document.hidden && currentMode === 'camera') {
