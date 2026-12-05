@@ -269,6 +269,19 @@
 
                         <button
                             type="button"
+                            class="secondary-button cp-camera-flash-btn"
+                            id="flash-button"
+                            aria-label="Flash off. Turn flash on."
+                            aria-pressed="false"
+                            disabled
+                            hidden
+                        >
+                            <span aria-hidden="true">🔦</span>
+                            <span id="flash-label">Flash Off</span>
+                        </button>
+
+                        <button
+                            type="button"
                             class="secondary-button cp-camera-retake-btn"
                             id="retake-button"
                             hidden
@@ -285,6 +298,14 @@
                         </button>
 
                     </div>
+
+                    <p
+                        class="cp-flash-status"
+                        id="flash-status"
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                    ></p>
 
                     <div
                         class="alert alert--error cp-alert"
@@ -519,6 +540,9 @@
         const captureButton = document.getElementById('capture-button');
         const retakeButton = document.getElementById('retake-button');
         const cancelButton = document.getElementById('cancel-button');
+        const flashButton = document.getElementById('flash-button');
+        const flashLabel = document.getElementById('flash-label');
+        const flashStatus = document.getElementById('flash-status');
 
         const captureCanvas = document.createElement('canvas');
         const MAX_SIZE = 5 * 1024 * 1024;
@@ -532,6 +556,10 @@
         let previewUrl = null;
         let capturedUrl = null;
         let cameraStream = null;
+        let torchTrack = null;
+        let torchSupported = false;
+        let torchEnabled = false;
+        let torchBusy = false;
         let cameraRequestId = 0;
         let currentMode = 'upload';
 
@@ -654,7 +682,182 @@
         // CAMERA LIFECYCLE
         function stopStream(stream) {
             if (stream) {
-                stream.getTracks().forEach(track => track.stop());
+                stream.getTracks().forEach(track => {
+                    // Best effort torch shutdown before releasing the camera.
+                    // Stopping the track below also releases the hardware torch.
+                    if (
+                        track === torchTrack &&
+                        torchSupported &&
+                        typeof track.applyConstraints === 'function'
+                    ) {
+                        try {
+                            const torchOff = track.applyConstraints({
+                                advanced: [{ torch: false }]
+                            });
+                            if (torchOff && typeof torchOff.catch === 'function') {
+                                torchOff.catch(() => {});
+                            }
+                        } catch (error) {
+                            // Track.stop() below is the final hardware cleanup.
+                        }
+                    }
+
+                    track.stop();
+                });
+            }
+        }
+
+        function setFlashStatus(message) {
+            flashStatus.textContent = message;
+            flashStatus.hidden = !message;
+        }
+
+        function updateFlashButton() {
+            flashButton.hidden = !torchSupported;
+            flashButton.disabled =
+                !torchSupported ||
+                torchBusy ||
+                !cameraStream ||
+                !torchTrack ||
+                torchTrack.readyState !== 'live';
+            flashButton.setAttribute('aria-pressed', String(torchEnabled));
+            flashLabel.textContent = torchEnabled ? 'Flash On' : 'Flash Off';
+            flashButton.setAttribute(
+                'aria-label',
+                torchEnabled
+                    ? 'Flash on. Turn flash off.'
+                    : 'Flash off. Turn flash on.'
+            );
+            flashButton.classList.toggle('is-on', torchEnabled);
+        }
+
+        function resetFlashUi(message = '') {
+            torchTrack = null;
+            torchSupported = false;
+            torchEnabled = false;
+            torchBusy = false;
+            updateFlashButton();
+            setFlashStatus(message);
+        }
+
+        function configureFlashControl(track) {
+            torchTrack = track;
+            torchSupported = false;
+            torchEnabled = false;
+            torchBusy = false;
+
+            let capabilities = null;
+            let settings = null;
+
+            try {
+                if (typeof track.getCapabilities === 'function') {
+                    capabilities = track.getCapabilities();
+                }
+            } catch (error) {
+                // Some browsers expose the method but not camera capabilities.
+            }
+
+            try {
+                if (typeof track.getSettings === 'function') {
+                    settings = track.getSettings();
+                }
+            } catch (error) {
+                // Torch support is determined by capabilities, not settings.
+            }
+
+            if (
+                !capabilities ||
+                capabilities.torch !== true ||
+                typeof track.applyConstraints !== 'function'
+            ) {
+                resetFlashUi(
+                    'Flash is unavailable for this camera or browser.'
+                );
+                return;
+            }
+
+            torchSupported = true;
+            torchEnabled = Boolean(settings && settings.torch === true);
+            setFlashStatus('');
+            updateFlashButton();
+        }
+
+        async function toggleFlash() {
+            const track = torchTrack;
+
+            if (
+                !torchSupported ||
+                torchBusy ||
+                !cameraStream ||
+                !track ||
+                track.readyState !== 'live' ||
+                typeof track.applyConstraints !== 'function'
+            ) {
+                return;
+            }
+
+            const requestedState = !torchEnabled;
+            torchBusy = true;
+            setFlashStatus('');
+            updateFlashButton();
+
+            try {
+                await track.applyConstraints({
+                    advanced: [{ torch: requestedState }]
+                });
+
+                // Ignore a late constraint result after the camera was closed
+                // or another camera stream replaced this track.
+                if (
+                    torchTrack !== track ||
+                    !cameraStream ||
+                    cameraStream.getVideoTracks()[0] !== track
+                ) {
+                    return;
+                }
+
+                let settings = null;
+                try {
+                    settings = typeof track.getSettings === 'function'
+                        ? track.getSettings()
+                        : null;
+                } catch (error) {
+                    // Use the successfully-applied requested state as fallback.
+                }
+
+                torchEnabled = settings && typeof settings.torch === 'boolean'
+                    ? settings.torch
+                    : requestedState;
+
+                setFlashStatus(
+                    torchEnabled ? 'Flash is on.' : 'Flash is off.'
+                );
+            } catch (error) {
+                if (torchTrack !== track) return;
+
+                // Keep the UI aligned with the camera's reported state when
+                // the browser rejects a request.
+                try {
+                    const settings = typeof track.getSettings === 'function'
+                        ? track.getSettings()
+                        : null;
+                    if (settings && typeof settings.torch === 'boolean') {
+                        torchEnabled = settings.torch;
+                    }
+                } catch (settingsError) {
+                    // Keep the last known state if settings are unavailable.
+                }
+
+                setFlashStatus(
+                    requestedState
+                        ? 'Could not turn on the flash. This camera or browser may not allow torch control.'
+                        : 'Could not turn off the flash. Cancel the camera to ensure its torch is switched off.'
+                );
+            } finally {
+                if (torchTrack === track) {
+                    torchBusy = false;
+                    updateFlashButton();
+                }
             }
         }
 
@@ -662,6 +865,7 @@
             stopStream(cameraStream);
             cameraStream = null;
             cameraVideo.srcObject = null;
+            resetFlashUi();
         }
 
         function getCameraFrameDimensions() {
@@ -820,6 +1024,33 @@
                 cameraPlaceholder.hidden = true;
                 captureButton.disabled = false;
                 retakeButton.hidden = true;
+
+                const track = stream.getVideoTracks()[0];
+                if (track) {
+                    configureFlashControl(track);
+                    track.addEventListener('ended', () => {
+                        if (
+                            !cameraStream ||
+                            cameraStream.getVideoTracks()[0] !== track
+                        ) {
+                            return;
+                        }
+
+                        stopCameraStream();
+                        captureButton.disabled = true;
+                        cameraVideo.hidden = true;
+                        cameraPlaceholder.hidden = false;
+                        cameraStatus.textContent =
+                            'Camera stopped. Tap Take Photo to reconnect.';
+                        showCameraError(
+                            'The camera connection ended. Please start the camera again.'
+                        );
+                    }, { once: true });
+                } else {
+                    resetFlashUi(
+                        'Flash is unavailable for this camera or browser.'
+                    );
+                }
             }
 
             const constraints = {
@@ -976,6 +1207,7 @@
         captureButton.addEventListener('click', capturePhoto);
         retakeButton.addEventListener('click', retakePhoto);
         cancelButton.addEventListener('click', cancelCamera);
+        flashButton.addEventListener('click', toggleFlash);
 
         cameraVideo.addEventListener('error', () => {
             if (!cameraStream) return;
