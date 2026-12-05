@@ -1,274 +1,268 @@
+
 WASTE_INFORMATION = {
 
     # 1. BATTERY
     "Battery": {
         "label": "Battery",
-        "category": "B3",
+        "category": "Hazardous Waste (B3)",
         "category_key": "b3",
         "category_icon": "⚠️",
         "description": (
-            "Baterai bekas termasuk sampah B3 karena "
-            "dapat mengandung bahan kimia dan logam "
-            "yang berbahaya bagi lingkungan."
+            "Used batteries are classified as hazardous waste "
+            "because they may contain chemicals and heavy metals "
+            "that can harm the environment."
         ),
         "about": (
-            "Baterai yang sudah tidak digunakan dapat "
-            "mengalami kebocoran dan mencemari tanah "
-            "serta air jika dibuang sembarangan."
+            "Discarded batteries may leak harmful substances "
+            "and contaminate soil and water if they are disposed "
+            "of improperly."
         ),
         "tips": [
-            "Jangan membuang baterai ke tempat sampah biasa.",
-            "Simpan baterai bekas di tempat kering dan aman.",
-            "Hindari membongkar atau merusak baterai.",
-            "Serahkan ke fasilitas pengumpulan limbah B3."
+            "Never dispose of batteries in regular household waste.",
+            "Store used batteries in a cool, dry, and safe place.",
+            "Avoid opening, crushing, or damaging batteries.",
+            "Take them to an authorized hazardous waste collection facility."
         ],
         "note": (
-            "Baterai memerlukan penanganan khusus. "
-            "Jauhkan dari panas dan jangkauan anak-anak."
+            "Batteries require special handling. Keep them away "
+            "from heat and out of children's reach."
         )
     },
 
     # 2. BIOLOGICAL
     "Biological": {
         "label": "Biological Waste",
-        "category": "Organik",
+        "category": "Organic",
         "category_key": "organik",
         "category_icon": "🌱",
         "description": (
-            "Sampah organik berasal dari bahan alami "
-            "yang umumnya dapat terurai secara biologis."
+            "Organic waste comes from natural materials "
+            "that can generally decompose through biological processes."
         ),
         "about": (
-            "Sampah ini dapat berasal dari sisa makanan, "
-            "kulit buah, sayuran, dan bahan tumbuhan."
+            "This type of waste includes food scraps, fruit peels, "
+            "vegetables, and other plant-based materials."
         ),
         "tips": [
-            "Pisahkan dari sampah anorganik.",
-            "Kumpulkan sisa makanan dan bahan organik.",
-            "Olah menjadi kompos jika memungkinkan.",
-            "Gunakan komposter untuk pengolahan mandiri."
+            "Separate organic waste from non-organic waste.",
+            "Collect food scraps and other biodegradable materials.",
+            "Turn organic waste into compost whenever possible.",
+            "Use a home composting system for waste treatment."
         ],
         "note": (
-            "Pemisahan sampah organik membantu mengurangi "
-            "sampah yang berakhir di tempat pembuangan."
+            "Separating organic waste helps reduce the amount "
+            "of waste sent to landfills."
         )
     },
 
     # 3. CARDBOARD
     "Cardboard": {
         "label": "Cardboard",
-        "category": "Anorganik",
+        "category": "Non-organic",
         "category_key": "anorganik",
         "category_icon": "♻️",
         "description": (
-            "Kardus termasuk sampah anorganik yang "
-            "umumnya dapat didaur ulang."
+            "Cardboard is classified as non-organic waste "
+            "and can generally be recycled."
         ),
         "about": (
-            "Kardus banyak digunakan sebagai kemasan "
-            "dan bahan pengiriman barang. Materialnya "
-            "dapat diolah kembali menjadi produk kertas."
+            "Cardboard is commonly used for packaging and shipping. "
+            "Its material can be processed into new paper products."
         ),
         "tips": [
-            "Pastikan kardus dalam keadaan kering.",
-            "Lepaskan bagian yang tidak berbahan kertas.",
-            "Lipat kardus agar lebih mudah disimpan.",
-            "Salurkan ke bank sampah atau fasilitas daur ulang."
+            "Make sure the cardboard is dry.",
+            "Remove any parts that are not made of paper.",
+            "Flatten cardboard boxes to save storage space.",
+            "Take them to a recycling center or waste bank."
         ],
         "note": (
-            "Kardus yang basah atau terkontaminasi "
-            "mungkin tidak dapat didaur ulang."
+            "Wet or contaminated cardboard may not be suitable "
+            "for recycling."
         )
     },
 
     # 4. CLOTHES
     "Clothes": {
         "label": "Clothes",
-        "category": "Anorganik",
+        "category": "Non-organic",
         "category_key": "anorganik",
         "category_icon": "👕",
         "description": (
-            "Pakaian bekas merupakan limbah tekstil "
-            "yang perlu dikelola agar tidak menambah "
-            "beban sampah."
+            "Used clothing is textile waste that should be managed "
+            "properly to reduce its environmental impact."
         ),
         "about": (
-            "Pakaian dapat digunakan kembali, diperbaiki, "
-            "atau dimanfaatkan sebagai bahan produk lain "
-            "tergantung kondisi dan materialnya."
+            "Clothing can be reused, repaired, or repurposed "
+            "depending on its condition and material."
         ),
         "tips": [
-            "Periksa apakah pakaian masih layak digunakan.",
-            "Donasikan pakaian yang masih layak pakai.",
-            "Perbaiki pakaian yang masih bisa digunakan.",
-            "Cari fasilitas pengumpulan atau daur ulang tekstil."
+            "Check whether the clothing is still wearable.",
+            "Donate clothes that are in good condition.",
+            "Repair clothing that can still be used.",
+            "Look for textile collection or recycling facilities."
         ],
         "note": (
-            "Label Clothes hanya menunjukkan kelas yang "
-            "diprediksi model. Kelayakan pakaian perlu "
-            "diperiksa secara langsung."
+            "The Clothes label represents the model's prediction only. "
+            "The actual condition of the clothing should be checked "
+            "before deciding how to manage it."
         )
     },
 
     # 5. GLASS
     "Glass": {
         "label": "Glass",
-        "category": "Anorganik",
+        "category": "Non-organic",
         "category_key": "anorganik",
         "category_icon": "♻️",
         "description": (
-            "Kaca termasuk sampah anorganik yang "
-            "dapat didaur ulang melalui fasilitas "
-            "pengolahan yang sesuai."
+            "Glass is classified as non-organic waste "
+            "and can be recycled through appropriate processing facilities."
         ),
         "about": (
-            "Kaca dapat ditemukan pada botol, wadah, "
-            "dan berbagai produk rumah tangga."
+            "Glass is commonly found in bottles, containers, "
+            "and various household products."
         ),
         "tips": [
-            "Pisahkan kaca dari jenis sampah lainnya.",
-            "Pastikan wadah kaca dalam keadaan kosong.",
-            "Jangan mencampurkan pecahan kaca tanpa pengamanan.",
-            "Salurkan ke fasilitas daur ulang yang menerima kaca."
+            "Separate glass from other types of waste.",
+            "Make sure glass containers are empty.",
+            "Handle broken glass carefully and keep it securely packaged.",
+            "Take glass items to a recycling facility that accepts them."
         ],
         "note": (
-            "Pecahan kaca dapat melukai. Bungkus dan "
-            "beri tanda sebelum diserahkan sesuai "
-            "ketentuan fasilitas setempat."
+            "Broken glass can cause injuries. Wrap it securely "
+            "and label it before disposal, following local facility guidelines."
         )
     },
 
     # 6. METAL
     "Metal": {
         "label": "Metal",
-        "category": "Anorganik",
+        "category": "Non-organic",
         "category_key": "anorganik",
         "category_icon": "♻️",
         "description": (
-            "Logam termasuk sampah anorganik yang "
-            "umumnya memiliki potensi untuk didaur ulang."
+            "Metal is classified as non-organic waste "
+            "and can generally be recycled."
         ),
         "about": (
-            "Contohnya adalah kaleng minuman, wadah "
-            "logam, dan berbagai benda berbahan metal."
+            "Common examples include beverage cans, metal containers, "
+            "and various objects made from metal."
         ),
         "tips": [
-            "Kosongkan isi wadah logam.",
-            "Bersihkan jika memungkinkan.",
-            "Pisahkan dari sampah organik.",
-            "Salurkan ke bank sampah atau fasilitas daur ulang."
+            "Empty all contents from metal containers.",
+            "Clean metal items whenever possible.",
+            "Separate metal waste from organic waste.",
+            "Take metal items to a waste bank or recycling facility."
         ],
         "note": (
-            "Pastikan benda logam bukan limbah berbahaya "
-            "yang memerlukan penanganan khusus."
+            "Make sure the metal item is not hazardous waste "
+            "that requires special handling."
         )
     },
 
     # 7. PAPER
     "Paper": {
         "label": "Paper",
-        "category": "Anorganik",
+        "category": "Non-organic",
         "category_key": "anorganik",
         "category_icon": "📄",
         "description": (
-            "Kertas termasuk sampah anorganik yang "
-            "dapat didaur ulang apabila kondisinya sesuai."
+            "Paper is classified as non-organic waste "
+            "and can be recycled when it is in suitable condition."
         ),
         "about": (
-            "Kertas berasal dari serat yang dapat "
-            "diolah kembali menjadi produk kertas baru."
+            "Paper is made from fibers that can be processed "
+            "into new paper products."
         ),
         "tips": [
-            "Pisahkan kertas dari sampah lainnya.",
-            "Pastikan kertas tetap kering dan bersih.",
-            "Kelompokkan berdasarkan jenis kertas.",
-            "Salurkan ke bank sampah atau fasilitas daur ulang."
+            "Separate paper from other types of waste.",
+            "Keep paper dry and clean.",
+            "Sort paper according to its type.",
+            "Take it to a waste bank or recycling facility."
         ],
         "note": (
-            "Kertas yang terkena minyak atau terkontaminasi "
-            "belum tentu dapat didaur ulang."
+            "Paper contaminated with oil or other substances "
+            "may not be suitable for recycling."
         )
     },
 
     # 8. PLASTIC
     "Plastic": {
         "label": "Plastic",
-        "category": "Anorganik",
+        "category": "Non-organic",
         "category_key": "anorganik",
         "category_icon": "♻️",
         "description": (
-            "Plastik termasuk sampah anorganik yang "
-            "sebagian jenisnya dapat didaur ulang."
+            "Plastic is classified as non-organic waste. "
+            "Some types of plastic can be recycled."
         ),
         "about": (
-            "Plastik banyak digunakan sebagai kemasan, "
-            "botol, kantong, dan berbagai kebutuhan sehari-hari."
+            "Plastic is widely used in packaging, bottles, bags, "
+            "and many everyday products."
         ),
         "tips": [
-            "Kosongkan sisa cairan atau isi kemasan.",
-            "Bersihkan plastik jika memungkinkan.",
-            "Periksa jenis plastik apabila terdapat kode daur ulang.",
-            "Salurkan ke fasilitas yang menerima jenis plastik tersebut."
+            "Empty any remaining liquids or contents from the packaging.",
+            "Clean plastic items whenever possible.",
+            "Check the plastic type using its recycling code, if available.",
+            "Take plastic items to a facility that accepts that type of plastic."
         ],
         "note": (
-            "Tidak semua jenis plastik dapat didaur ulang. "
-            "Periksa ketentuan fasilitas pengolahan setempat."
+            "Not all types of plastic are recyclable. "
+            "Check the requirements of your local recycling facility."
         )
     },
 
     # 9. SHOES
     "Shoes": {
         "label": "Shoes",
-        "category": "Anorganik",
+        "category": "Non-organic",
         "category_key": "anorganik",
         "category_icon": "👟",
         "description": (
-            "Sepatu bekas merupakan barang berbahan "
-            "campuran seperti karet, kain, kulit, "
-            "dan material sintetis."
+            "Used shoes are made from a combination of materials, "
+            "such as rubber, fabric, leather, and synthetic materials."
         ),
         "about": (
-            "Sepatu dapat digunakan kembali atau "
-            "dimanfaatkan melalui program pengumpulan "
-            "dan daur ulang khusus."
+            "Shoes can be reused or managed through specialized "
+            "collection and recycling programs."
         ),
         "tips": [
-            "Periksa apakah sepatu masih layak digunakan.",
-            "Donasikan sepatu yang masih dalam kondisi baik.",
-            "Perbaiki sepatu jika masih memungkinkan.",
-            "Cari program pengumpulan sepatu atau tekstil bekas."
+            "Check whether the shoes are still wearable.",
+            "Donate shoes that are in good condition.",
+            "Repair shoes whenever possible.",
+            "Look for shoe or textile collection programs."
         ],
         "note": (
-            "Label Shoes tidak menunjukkan kondisi sepatu. "
-            "Periksa kelayakannya sebelum menentukan "
-            "cara pengelolaan."
+            "The Shoes label does not indicate the actual condition "
+            "of the footwear. Check its condition before deciding "
+            "how to manage it."
         )
     },
 
     # 10. TRASH
     "Trash": {
         "label": "Trash",
-        "category": "Residu",
+        "category": "Residual Waste",
         "category_key": "residu",
         "category_icon": "🗑️",
         "description": (
-            "Sampah residu merupakan sampah yang "
-            "tidak dapat dimanfaatkan kembali melalui "
-            "fasilitas pengolahan yang tersedia."
+            "Residual waste consists of materials that cannot be "
+            "reused or processed through the available waste "
+            "management facilities."
         ),
         "about": (
-            "Sampah residu dapat berupa material yang "
-            "sulit didaur ulang atau sudah terkontaminasi."
+            "Residual waste may include materials that are difficult "
+            "to recycle or have become contaminated."
         ),
         "tips": [
-            "Periksa apakah sampah masih bisa digunakan kembali.",
-            "Pisahkan material yang masih dapat didaur ulang.",
-            "Jangan mencampurkan limbah B3 dengan residu biasa.",
-            "Buang residu sesuai sistem pengelolaan sampah setempat."
+            "Check whether the waste can still be reused.",
+            "Separate materials that can still be recycled.",
+            "Never mix hazardous waste with regular residual waste.",
+            "Dispose of residual waste according to local waste management guidelines."
         ],
         "note": (
-            "Kelas Trash merupakan prediksi model, bukan "
-            "identifikasi pasti seluruh kandungan material."
+            "The Trash label is a model prediction, not a definitive "
+            "identification of all materials contained in the item."
         )
     }
 
@@ -277,9 +271,7 @@ WASTE_INFORMATION = {
 
 def get_waste_information(predicted_label):
     """
-    Mengambil informasi sampah berdasarkan
-    label hasil prediksi Machine Learning.
+    Retrieve waste management information based on
+    the Machine Learning prediction label.
     """
-
     return WASTE_INFORMATION.get(predicted_label)
-

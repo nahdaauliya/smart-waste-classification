@@ -1,4 +1,3 @@
-
 import cv2
 import joblib
 import numpy as np
@@ -7,20 +6,10 @@ from pathlib import Path
 from functools import lru_cache
 from skimage.feature import hog, graycomatrix, graycoprops
 
-
-# ==========================================
-# 1. PATH MODEL
-# ==========================================
-
 MODEL_DIR = Path(__file__).resolve().parent / "ml_models"
 
 SCALER_PATH = MODEL_DIR / "scaler_hog_color_glcm.pkl"
 SVM_PATH = MODEL_DIR / "svm_C_0001.pkl"
-
-
-# ==========================================
-# 2. LOAD MODEL
-# ==========================================
 
 @lru_cache(maxsize=1)
 def load_models():
@@ -40,11 +29,6 @@ def load_models():
 
     return scaler, svm_model
 
-
-# ==========================================
-# 3. PREPROCESSING IMAGE
-# ==========================================
-
 def preprocess_image(image_bytes):
 
     image_array = np.frombuffer(image_bytes, dtype=np.uint8)
@@ -57,30 +41,22 @@ def preprocess_image(image_bytes):
     if image is None:
         raise ValueError("Gambar tidak dapat dibaca.")
 
-    # BGR menjadi RGB
     image_rgb = cv2.cvtColor(
         image,
         cv2.COLOR_BGR2RGB
     )
 
-    # Resize menjadi 128 x 128
     image_rgb = cv2.resize(
         image_rgb,
         (128, 128)
     )
 
-    # RGB menjadi grayscale
     image_gray = cv2.cvtColor(
         image_rgb,
         cv2.COLOR_RGB2GRAY
     )
 
     return image_rgb, image_gray
-
-
-# ==========================================
-# 4. EKSTRAKSI HOG
-# ==========================================
 
 def extract_hog(image_gray):
 
@@ -94,10 +70,6 @@ def extract_hog(image_gray):
 
     return features.astype(np.float32)
 
-
-# ==========================================
-# 5. RGB COLOR HISTOGRAM
-# ==========================================
 
 def extract_color_histogram(image_rgb):
 
@@ -124,11 +96,6 @@ def extract_color_histogram(image_rgb):
         features,
         dtype=np.float32
     )
-
-
-# ==========================================
-# 6. EKSTRAKSI GLCM
-# ==========================================
 
 def extract_glcm(image_gray):
 
@@ -173,22 +140,12 @@ def extract_glcm(image_gray):
         dtype=np.float32
     )
 
-
-# ==========================================
-# 7. PREDIKSI GAMBAR
-# ==========================================
-
 def predict_waste(image_bytes):
 
-    # Load scaler dan model
     scaler, svm_model = load_models()
-
-    # Preprocessing
     image_rgb, image_gray = preprocess_image(
         image_bytes
     )
-
-    # Ekstraksi fitur
     hog_features = extract_hog(image_gray)
 
     color_features = extract_color_histogram(
@@ -196,28 +153,23 @@ def predict_waste(image_bytes):
     )
 
     glcm_features = extract_glcm(image_gray)
-
-    # Gabungkan fitur sesuai urutan training
     combined_features = np.concatenate([
         hog_features,
         color_features,
         glcm_features
     ])
 
-    # Pastikan jumlah fitur sesuai
     if len(combined_features) != 8200:
         raise ValueError(
             f"Jumlah fitur tidak sesuai: "
             f"{len(combined_features)}"
         )
 
-    # Bentuk menjadi 2D array
     features = combined_features.reshape(1, -1)
 
-    # Scaling
     scaled_features = scaler.transform(features)
 
-    # Prediksi
+
     prediction = svm_model.predict(
         scaled_features
     )[0]

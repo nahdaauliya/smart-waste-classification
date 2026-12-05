@@ -97,34 +97,30 @@
             </p>
 
             <ol class="cp-step-list">
-
-                <li class="cp-step is-active">
+                <li class="cp-step {% if not image_url %}is-active{% else %}is-complete{% endif %}" id="step-upload">
                     <span class="cp-step-number">1</span>
-
                     <div>
                         <strong>Upload image</strong>
                         <small>Choose a clear photo of your waste.</small>
                     </div>
                 </li>
-
-                <li class="cp-step">
+            
+                <li class="cp-step {% if image_url and not prediction %}is-active{% elif prediction %}is-complete{% endif %}" id="step-analysis">
                     <span class="cp-step-number">2</span>
-
                     <div>
                         <strong>AI analysis</strong>
                         <small>Our model examines the image.</small>
                     </div>
                 </li>
-
-                <li class="cp-step">
+            
+                <li class="cp-step {% if prediction %}is-active{% endif %}" id="step-result">
                     <span class="cp-step-number">3</span>
-
                     <div>
                         <strong>Get result</strong>
                         <small>See the predicted waste category.</small>
                     </div>
                 </li>
-
+            
             </ol>
 
             <div class="cp-tip">
@@ -481,6 +477,23 @@
     <script src="{% static 'js/main.js' %}"></script>
     <script>
         const input = document.getElementById('image');
+        const steps = [
+            document.getElementById('step-upload'),
+            document.getElementById('step-analysis'),
+            document.getElementById('step-result')
+        ];
+
+        function updateSteps(activeStep) {
+            steps.forEach((step, index) => {
+                step.classList.remove('is-active', 'is-complete');
+            
+                if (index + 1 < activeStep) {
+                    step.classList.add('is-complete');
+                } else if (index + 1 === activeStep) {
+                    step.classList.add('is-active');
+                }
+            });
+        }
         const dropzone = document.getElementById('dropzone');
         const fileName = document.getElementById('file-name');
 
@@ -563,6 +576,7 @@
             }
 
             fileName.textContent = '✓ ' + file.name;
+            updateSteps(2);
 
             if (previewUrl) {
                 URL.revokeObjectURL(previewUrl);
@@ -975,7 +989,10 @@
             if (file.size > MAX_SIZE) {
                 e.preventDefault();
                 showError('Image size must not exceed 5 MB.');
+                return;
             }
+
+            updateSteps(2);
         });
     </script>
 
